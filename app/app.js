@@ -682,13 +682,14 @@
     });
     v.appendChild(keys);
 
-    v.appendChild(el('h2', 'sub', 'Kacheln der Startseite – Name: OK zum Bearbeiten, leer lassen löscht · 🎨 Farbe wechseln'));
+    v.appendChild(el('h2', 'sub', 'Kacheln – Name: OK bearbeiten, leer löscht · 🎨 Farbe · ⇄ verschieben'));
     var box = el('div', 'tileedit');
     v.appendChild(box);
+    moveState = null;
     function redraw(focusEl) {
       box.innerHTML = '';
       tiles.forEach(function (t, i) {
-        var card = el('div', 'tilecard');
+        var card = el('div', 'tilecard' + (moveState && moveState.index === i ? ' moving' : ''));
         var input = textInput(t.name, function (value) {
           value = value.trim();
           if (!value) {
@@ -709,8 +710,17 @@
           input.style.background = t.color;
           saveTiles();
         };
+        var mv = el('div', 'paint move f', '⇄');
+        mv.onclick = function () {
+          if (moveState) { endMove(); return; }
+          moveState = { index: i, redraw: redraw };
+          moveIndexForFocus = i;
+          redraw('move');
+          toast('Pfeiltasten verschieben · OK oder Zurück: fertig', 4000);
+        };
         card.appendChild(input);
         card.appendChild(paint);
+        card.appendChild(mv);
         box.appendChild(card);
       });
       var tools = el('div', 'tiletools');
@@ -745,7 +755,9 @@
       tools.appendChild(restore);
       box.appendChild(tools);
       var target = null;
-      if (focusEl === 'new') target = box.querySelector('.add') || restore;
+      if (focusEl === 'move' && typeof moveIndexForFocus === 'number') {
+        target = box.querySelectorAll('.tilecard .move')[moveIndexForFocus];
+      } else if (focusEl === 'new') target = box.querySelector('.add') || restore;
       else if (focusEl === 'restore') target = restore;
       else if (typeof focusEl === 'number') {
         var cards = box.querySelectorAll('.tilecard input');
@@ -755,6 +767,29 @@
     }
     redraw();
     setFocus(focusables()[0]);
+  }
+
+  // Verschieben im Menü: ⇄ startet, Pfeiltasten bewegen (4 Spalten), OK/Zurück beendet
+  var moveState = null;
+  var moveIndexForFocus = null;
+  var MENU_COLUMNS = 4;
+  function moveBy(delta) {
+    var i = moveState.index, j = Math.max(0, Math.min(tiles.length - 1, i + delta));
+    if (j === i) return;
+    var t = tiles.splice(i, 1)[0];
+    tiles.splice(j, 0, t);
+    moveState.index = j;
+    saveTiles();
+    moveIndexForFocus = j;
+    moveState.redraw('move');
+  }
+  function endMove() {
+    if (!moveState) return;
+    var st = moveState;
+    moveState = null;
+    moveIndexForFocus = st.index;
+    st.redraw('move');
+    toast('„' + tiles[st.index].name + '“ steht jetzt an Platz ' + (st.index + 1));
   }
 
   /**
@@ -840,6 +875,16 @@
     // Beim Tippen (Suchfeld, Suchkacheln) gehören die Tasten der Bildschirmtastatur
     if (document.activeElement && document.activeElement.tagName === 'INPUT') {
       if (k === KEY.BACK || k === KEY.ESC) { e.preventDefault(); document.activeElement.blur(); }
+      return;
+    }
+
+    if (moveState) {
+      e.preventDefault();
+      if (k === KEY.LEFT) moveBy(-1);
+      else if (k === KEY.RIGHT) moveBy(1);
+      else if (k === KEY.UP) moveBy(-MENU_COLUMNS);
+      else if (k === KEY.DOWN) moveBy(MENU_COLUMNS);
+      else if (k === KEY.OK || k === KEY.BACK || k === KEY.ESC || k === KEY.GREEN || k === 172) endMove();
       return;
     }
 

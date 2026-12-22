@@ -11,11 +11,13 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
 - **Zufallssender** (Gelb): spielt einen zufälligen Sender aus der gerade angezeigten Liste – im Genre aus dem Genre, nach einer Suche aus den Treffern, auf der Startseite aus den Favoriten
 - Nach einer Suche übernimmt „＋ Als Kachel übernehmen“ den Suchbegriff als neue Kachel
-- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen; alle Kacheln umbenennen, löschen, neu anlegen und umfärben (🎨). Neue Kacheln bekommen automatisch eine Farbe, die sich von den Nachbarn abhebt. „Standard-Genres hinzufügen“ holt gelöschte Genres an ihren alten Platz zurück
+- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen; alle Kacheln umbenennen, löschen, neu anlegen, umfärben (🎨) und verschieben (⇄, dann Pfeiltasten, OK fertig). Neue Kacheln bekommen automatisch eine Farbe, die sich von den Nachbarn abhebt. „Standard-Genres hinzufügen“ holt gelöschte Genres an ihren alten Platz zurück
 - **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
 - Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
 - Startet mit dem zuletzt gehörten Sender
 - Bedienbar mit Pfeiltasten und mit dem Zeiger der Magic Remote
+
+Die Kacheln speichern nur Name, Farbe und ggf. das Genre – die Senderliste wird bei jedem Öffnen frisch von radio-browser.info geholt. Favoriten (1–9) sind dagegen fest gespeicherte Sender.
 
 ## Tasten
 
