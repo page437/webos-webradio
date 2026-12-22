@@ -6,7 +6,8 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var SERVERS = [
+  // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
+  var DEFAULT_SERVERS = [
     'https://de1.api.radio-browser.info',
     'https://de2.api.radio-browser.info',
     'https://fi1.api.radio-browser.info',
@@ -85,6 +86,36 @@
   var lastStation = load('last', null);
   var lastQuery = '';
   var tiles = loadTiles();
+  // Nur beim allerersten Start die Standard-Quellen; eine leer gelöschte Liste bleibt leer
+  var storedServers = load('servers', null);
+  var servers = storedServers === null ? DEFAULT_SERVERS.slice() : sanitizeServers(storedServers);
+
+  var MAX_SERVERS = 12;
+  /** Adresse vereinheitlichen: https:// ergänzen, Schrägstrich am Ende weg; ungültig -> ''. */
+  function normalizeServer(u) {
+    u = typeof u === 'string' ? u.trim() : '';
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    u = u.replace(/\/+$/, '');
+    try { if (!new URL(u).hostname) return ''; } catch (e) { return ''; }
+    return u;
+  }
+  function sanitizeServers(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (u) {
+      u = normalizeServer(u);
+      if (u && out.indexOf(u) < 0 && out.length < 12) out.push(u);
+    });
+    return out;
+  }
+  function isMirror(u) { return /(^|\.)api\.radio-browser\.info$/i.test(new URL(u).hostname); }
+  /** Spiegel von radio-browser.info sind eine Quelle (der Reihe nach probiert), jede andere Adresse eine eigene. */
+  function sourceGroups() {
+    var mirrors = servers.filter(isMirror);
+    var groups = mirrors.length ? [mirrors] : [];
+    servers.forEach(function (u) { if (!isMirror(u)) groups.push([u]); });
+    return groups;
+  }
   var keymap = sanitizeKeymap(load('keymap', DEFAULT_KEYMAP));
 
   function genreByName(name) {
@@ -157,22 +188,29 @@
   }
 
   // ------------------------------------------------------------ API
-  var serverIdx = 0;
-  function api(path) {
-    var tries = 0;
+  var groupIdx = {};
+  /** Fragt eine Quelle ab; bei Spiegeln wird bei Fehlern der nächste probiert. */
+  function apiGroup(group, path) {
+    var tries = 0, key = group[0];
     function attempt() {
-      var base = SERVERS[serverIdx % SERVERS.length];
+      var idx = groupIdx[key] || 0;
+      var base = group[idx % group.length];
       return fetchTimeout(base + path, 8000).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).catch(function (err) {
         tries++;
-        serverIdx++;
-        if (tries < SERVERS.length) return attempt();
+        groupIdx[key] = idx + 1;
+        if (tries < group.length) return attempt();
         throw err;
       });
     }
     return attempt();
+  }
+  /** Erste Quelle (für Klick-Meldungen). */
+  function api(path) {
+    var g = sourceGroups()[0];
+    return g ? apiGroup(g, path) : Promise.reject(new Error('keine Quelle'));
   }
   function fetchTimeout(url, ms) {
     return new Promise(function (resolve, reject) {
@@ -181,9 +219,27 @@
     });
   }
   var BASE_PARAMS = '&hidebroken=true&order=clickcount&reverse=true&limit=60';
+  /** Sucht in allen Quellen; merge() entfernt doppelte Sender. */
   function searchBy(field, value) {
-    return api('/json/stations/search?' + field + '=' + encodeURIComponent(value) + BASE_PARAMS)
-      .catch(function () { return []; });
+    var path = '/json/stations/search?' + field + '=' + encodeURIComponent(value) + BASE_PARAMS;
+    return Promise.all(sourceGroups().map(function (g) {
+      return apiGroup(g, path).catch(function () { return []; });
+    })).then(function (lists) {
+      return lists.reduce(function (all, l) { return all.concat(Array.isArray(l) ? l : []); }, []);
+    });
+  }
+  /** Prüft eine Quelle und meldet die Anzahl der Sender. */
+  function testServer(u) {
+    toast('Prüfe ' + u + ' …', 8000);
+    fetchTimeout(u + '/json/stats', 8000).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (st) {
+      toast('✓ ' + new URL(u).hostname + ': ' + (st && st.stations ? st.stations + ' Sender' : 'erreichbar') +
+        (isMirror(u) ? ' (Spiegel von radio-browser.info)' : ' – wird zusätzlich abgefragt'), 4500);
+    }).catch(function () {
+      toast('✖ ' + new URL(u).hostname + ' antwortet nicht wie ein radio-browser-Server', 4500);
+    });
   }
 
   /** Führt mehrere Abfragen zusammen: doppelte raus, deutsche Sender zuerst, dann nach Beliebtheit. */
@@ -419,7 +475,11 @@
   function fillList(box, list) {
     box.innerHTML = '';
     box.stations = list; // für den Zufallssender (Gelb)
-    if (!list.length) { box.appendChild(el('div', 'msg', 'Keine Sender gefunden.')); return; }
+    if (!list.length) {
+      box.appendChild(el('div', 'msg', servers.length ? 'Keine Sender gefunden.'
+        : 'Keine Quelle eingetragen – im Menü (Grün) unter „Quellen“ eine eintragen oder „Standard-Quellen wiederherstellen“.'));
+      return;
+    }
     list.forEach(function (s) {
       var r = el('div', 'row f');
       r.appendChild(logo(s));
@@ -766,6 +826,58 @@
       if (target) setFocus(target);
     }
     redraw();
+
+    v.appendChild(el('h2', 'sub', 'Quellen – radio-browser.info-Adressen sind Spiegel (der Reihe nach probiert), andere Server werden zusätzlich abgefragt'));
+    var src = el('div', 'srcedit');
+    v.appendChild(src);
+    function redrawSources(focusIndex) {
+      src.innerHTML = '';
+      servers.forEach(function (u, i) {
+        var input = textInput(u, function (value) {
+          var next = servers.slice();
+          var n = normalizeServer(value);
+          if (!value.trim()) next.splice(i, 1);
+          else if (!n) { toast('Keine gültige Adresse'); redrawSources(i); return; }
+          else next[i] = n;
+          servers = sanitizeServers(next);
+          if (!servers.length) toast('Keine Quelle mehr eingetragen – „Standard-Quellen wiederherstellen“ holt sie zurück', 4500);
+          save('servers', servers);
+          if (n) testServer(n);
+          redrawSources(i);
+        });
+        input.classList.add('src');
+        src.appendChild(input);
+      });
+      var tools = el('div', 'tiletools');
+      if (servers.length < MAX_SERVERS) {
+        var add = textInput('', function (value) {
+          var n = normalizeServer(value);
+          if (!n) { if (value.trim()) toast('Keine gültige Adresse'); return; }
+          servers = sanitizeServers(servers.concat([n]));
+          save('servers', servers);
+          testServer(n);
+          redrawSources(servers.length);
+        });
+        add.placeholder = '+ neue Quelle (z. B. radio.example.org)';
+        add.classList.add('add', 'src');
+        tools.appendChild(add);
+      }
+      var reset = el('div', 'chip f reset', 'Standard-Quellen wiederherstellen');
+      reset.onclick = function () {
+        servers = DEFAULT_SERVERS.slice();
+        save('servers', servers);
+        groupIdx = {};
+        toast('Standard-Quellen wiederhergestellt');
+        redrawSources(-1);
+      };
+      tools.appendChild(reset);
+      src.appendChild(tools);
+      if (focusIndex !== undefined) {
+        var all = src.querySelectorAll('.f');
+        setFocus(focusIndex < 0 ? reset : all[Math.min(focusIndex, all.length - 1)]);
+      }
+    }
+    redrawSources();
     setFocus(focusables()[0]);
   }
 

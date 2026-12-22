@@ -109,3 +109,6 @@ h2.sub { font-size: 28px; margin: 26px 0 12px; color: #8c99a6; }
 .tiletools > * + * { margin-left: 14px; }
 .tilecard.moving .chipin { border-color: #fff; border-style: dashed; }
 .tilecard.moving .move { background: #4fb3ff; color: #000; }
+.srcedit { display: flex; flex-direction: column; }
+.srcedit > .chipin.src { width: 100%; margin-bottom: 10px; border-radius: 14px; }
+.tiletools .chipin.src { width: 760px; border-radius: 14px; }
