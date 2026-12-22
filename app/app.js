@@ -30,7 +30,9 @@
     { name: 'Country', color: '#7d6608', tags: ['country'] },
     { name: 'Nachrichten & Talk', color: '#34495e', tags: ['news', 'nachrichten', 'talk', 'information', 'info'] },
     { name: 'Weihnachten', color: '#a93226', tags: ['christmas', 'weihnachten', 'xmas', 'weihnachtsmusik'] },
-    { name: 'Party & Silvester', color: '#b7950b', tags: ['party', 'silvester', 'new year', 'partyhits'] },
+    { name: 'Party', color: '#b7950b', tags: ['party', 'partyhits', 'party music'] },
+    { name: 'Silvester', color: '#4a235a', tags: ['silvester', 'new year', 'newyear', 'neujahr', 'nye', "new year's eve"],
+      names: ['silvester', 'new year'] },
     { name: 'Kinder', color: '#239b56', tags: ['kinder', 'kids', 'children'] },
     { name: 'Regional (RLP & NRW)', color: '#1a5276', regional: true }
   ];
@@ -159,7 +161,9 @@
         searchBy('name', 'SWR'), searchBy('name', 'WDR'), searchBy('name', 'RPR')
       ]).then(merge);
     }
-    return Promise.all(g.tags.map(function (t) { return searchBy('tag', t); })).then(merge);
+    var jobs = g.tags.map(function (t) { return searchBy('tag', t); });
+    (g.names || []).forEach(function (n) { jobs.push(searchBy('name', n)); });
+    return Promise.all(jobs).then(merge);
   }
 
   function stationsForQuery(q) {

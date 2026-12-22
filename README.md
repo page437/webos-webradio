@@ -5,7 +5,7 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 
 ## Funktionen
 
-- **Genre-Kacheln**: Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party & Silvester, Kinder, Regional (RLP & NRW)
+- **Genre-Kacheln**: Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party, Silvester, Kinder, Regional (RLP & NRW)
 - **Suche** nach Sendername *und* Thema, mit Synonymen: „Silvester“ findet auch Sender mit den Schlagwörtern *new year*, *neujahr*, *party*; „Weihnachten“ auch *christmas*, *xmas* usw.
 - Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
