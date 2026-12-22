@@ -1,0 +1,59 @@
+# Webradio für LG webOS
+
+Eine schlanke Internetradio-App für LG-Fernseher mit webOS (Homebrew).
+Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https://www.radio-browser.info).
+
+## Funktionen
+
+- **Genre-Kacheln**: Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party & Silvester, Kinder, Regional (RLP & NRW)
+- **Suche** nach Sendername *und* Thema, mit Synonymen: „Silvester“ findet auch Sender mit den Schlagwörtern *new year*, *neujahr*, *party*; „Weihnachten“ auch *christmas*, *xmas* usw.
+- Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
+- **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
+- **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
+- Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
+- Startet mit dem zuletzt gehörten Sender
+- Bedienbar mit Pfeiltasten und mit dem Zeiger der Magic Remote
+
+## Tasten
+
+| Taste | Funktion |
+|---|---|
+| Pfeile / OK | Navigieren / abspielen (OK auf laufendem Sender = Pause) |
+| 1–9 | Favorit abspielen |
+| 0 / Stop | Stopp |
+| Gelb | markierten Sender als Favorit speichern bzw. entfernen |
+| Rot | Bildschirm aus (jede Taste schaltet ihn wieder ein) |
+| Play / Pause | Wiedergabe fortsetzen / anhalten |
+| Zurück | eine Ansicht zurück, auf der Startseite zweimal = beenden |
+
+## Voraussetzungen
+
+- LG-Fernseher mit webOS und [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)
+- Für „Bildschirm aus“: Root-Zugang (der Aufruf läuft notfalls über den Exec-Dienst des Homebrew Channels). Ohne Root funktioniert alles andere trotzdem.
+
+Entwickelt und getestet für webOS 6 (2021er Modelle).
+
+## Installation
+
+Die fertige `.ipk` aus den Releases mit dem [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) auf den Fernseher spielen.
+
+## Selbst bauen
+
+```sh
+npm install
+npm run package          # erzeugt dist/de.drs.webradio_<version>_all.ipk
+npm run deploy           # installiert auf den per ares-setup-device eingerichteten Fernseher
+npm run launch
+```
+
+Die App ist reines HTML/CSS/JavaScript ohne Build-Schritt: `app/index.html`, `app/style.css`, `app/app.js`.
+
+## Hinweise
+
+- Die Senderdaten (Namen, Schlagwörter, Logos) pflegt die Community von radio-browser.info; sie sind nicht immer einheitlich.
+- Beim Abspielen meldet die App einen „Klick“ an die Datenbank, wie von radio-browser.info empfohlen; so bleibt die Beliebtheits-Sortierung aktuell.
+- Ersatz-Logos werden über den Favicon-Dienst von Google geladen; dabei wird die Website-Adresse des Senders an Google übermittelt.
+
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE).

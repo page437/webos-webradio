@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Webradio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Webradio</h1>
+    <div id="hint">OK abspielen · <b class="k-yel">Gelb</b> Favorit · <b class="k-red">Rot</b> Bildschirm aus · 1–9 Favoriten</div>
+  </header>
+
+  <main id="view"></main>
+
+  <footer id="player" class="hidden">
+    <img id="np-logo" alt="">
+    <div id="np-text">
+      <div id="np-name"></div>
+      <div id="np-info"></div>
+    </div>
+    <div id="np-state"></div>
+  </footer>
+
+  <div id="toast" class="hidden"></div>
+  <audio id="audio" preload="none"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
