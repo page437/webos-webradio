@@ -52,7 +52,18 @@
     hiphop: ['hip hop', 'hiphop', 'rap'], rap: ['rap', 'hip hop', 'deutschrap']
   };
 
-  var CHIPS = ['Weihnachten', 'Silvester', 'SWR', 'RPR1', 'Antenne', 'Radio Bob', '80er', 'Schlager', 'Karneval'];
+  // Suchkacheln unter dem Suchfeld (im Menü auf Grün änderbar)
+  var DEFAULT_CHIPS = ['Weihnachten', 'Silvester', 'SWR', 'RPR1', 'Antenne', 'Radio Bob', '80er', 'Schlager', 'Karneval'];
+  var MAX_CHIPS = 24;
+
+  // Belegbare Farbtasten und ihre Aktionen (Menü auf Grün)
+  var ACTIONS = {
+    random: 'Zufallssender aus der Liste',
+    fav: 'Favorit speichern / entfernen',
+    none: 'Keine Funktion'
+  };
+  var ACTION_ORDER = ['random', 'fav', 'none'];
+  var DEFAULT_KEYMAP = { yellow: 'random', blue: 'fav' };
 
   var PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#26303a"/>' +
@@ -69,6 +80,25 @@
   var favs = load('favs', [null, null, null, null, null, null, null, null, null]);
   var lastStation = load('last', null);
   var lastQuery = '';
+  var chips = sanitizeChips(load('chips', DEFAULT_CHIPS));
+  var keymap = sanitizeKeymap(load('keymap', DEFAULT_KEYMAP));
+
+  function sanitizeChips(list) {
+    if (!Array.isArray(list)) return DEFAULT_CHIPS.slice();
+    var out = [];
+    list.forEach(function (c) {
+      c = typeof c === 'string' ? c.trim() : '';
+      if (c && out.indexOf(c) < 0 && out.length < MAX_CHIPS) out.push(c);
+    });
+    return out;
+  }
+  function sanitizeKeymap(m) {
+    var out = {};
+    Object.keys(DEFAULT_KEYMAP).forEach(function (k) {
+      out[k] = m && ACTIONS[m[k]] ? m[k] : DEFAULT_KEYMAP[k];
+    });
+    return out;
+  }
 
   // ------------------------------------------------------------ API
   var serverIdx = 0;
@@ -310,6 +340,7 @@
 
   function fillList(box, list) {
     box.innerHTML = '';
+    box.stations = list; // für den Zufallssender (Gelb)
     if (!list.length) { box.appendChild(el('div', 'msg', 'Keine Sender gefunden.')); return; }
     list.forEach(function (s) {
       var r = el('div', 'row f');
@@ -343,13 +374,14 @@
     });
     bar.appendChild(input);
     v.appendChild(bar);
-    var chips = el('div', 'chips');
-    CHIPS.forEach(function (c) {
+    var chipRow = el('div', 'chips');
+    chips.forEach(function (c) {
       var ch = el('div', 'chip f', c);
       ch.onclick = function () { input.value = c; runSearch(c); };
-      chips.appendChild(ch);
+      chipRow.appendChild(ch);
     });
-    v.appendChild(chips);
+    if (!chips.length) chipRow.appendChild(el('div', 'msg', 'Keine Suchkacheln – im Menü (Grün) anlegen'));
+    v.appendChild(chipRow);
     var box = el('div', 'list');
     box.id = 'results';
     box.style.marginTop = '24px';
@@ -429,7 +461,7 @@
       toast('Favorit ' + (i + 1) + ' entfernt');
     } else {
       var free = favs.indexOf(null);
-      if (free < 0) { toast('Alle 9 Plätze belegt – erst einen Favoriten mit Gelb entfernen', 3500); return; }
+      if (free < 0) { toast('Alle 9 Plätze belegt – erst einen Favoriten mit ' + favKeyName() + ' entfernen', 3500); return; }
       favs[free] = slim(s);
       toast('„' + s.name.trim() + '“ liegt jetzt auf Taste ' + (free + 1));
     }
@@ -448,6 +480,165 @@
       show(renderHome, true);
       setFocus(focusables()[Math.max(0, idx)]);
     }
+  }
+
+  // ------------------------------------------------------------ Zufallssender
+  /** Spielt einen zufälligen Sender aus der angezeigten Liste (Genre oder Suche), auf der Startseite aus den Favoriten. */
+  function playRandom() {
+    var box = document.querySelector('#view .list');
+    var pool = box && box.stations ? box.stations : null;
+    var from = 'Liste';
+    if (!pool) {
+      if (box) { toast('Liste lädt noch …'); return; }
+      pool = favs.filter(function (s) { return s; });
+      from = 'Favoriten';
+    }
+    if (current && pool.length > 1) {
+      pool = pool.filter(function (s) { return s.stationuuid !== current.stationuuid; });
+    }
+    if (!pool.length) {
+      toast(from === 'Favoriten' ? 'Erst ein Genre oder eine Suche öffnen' : 'Keine Sender in dieser Liste');
+      return;
+    }
+    var s = pool[Math.floor(Math.random() * pool.length)];
+    play(s);
+    toast('🎲 ' + s.name.trim());
+    // Den gewählten Sender in der Liste markieren
+    focusables().some(function (e) {
+      if (e.station && e.station.stationuuid === s.stationuuid) { setFocus(e); return true; }
+      return false;
+    });
+  }
+
+  function runKeyAction(action) {
+    if (action === 'random') playRandom();
+    else if (action === 'fav') {
+      if (focused && focused.station) toggleFav(focused.station);
+      else if (current) toggleFav(current);
+      else toast('Erst einen Sender markieren oder abspielen');
+    }
+  }
+
+  // ------------------------------------------------------------ Menü (Grün)
+  function keyLabel(k) { return k === 'yellow' ? 'Gelb' : 'Blau'; }
+  /** Name der Taste, auf der „Favorit“ liegt (für Hinweise), sonst ein Verweis aufs Menü. */
+  function favKeyName() {
+    if (keymap.blue === 'fav') return 'Blau';
+    if (keymap.yellow === 'fav') return 'Gelb';
+    return 'der Favoriten-Taste (im Menü auf Grün belegen)';
+  }
+  function keyClass(k) { return k === 'yellow' ? 'k-yel' : 'k-blu'; }
+
+  function updateHint() {
+    var h = $('hint');
+    h.innerHTML = '';
+    function part(cls, key, text) {
+      if (h.childNodes.length) h.appendChild(document.createTextNode(' · '));
+      if (key) { var b = el('b', cls, key); h.appendChild(b); h.appendChild(document.createTextNode(' ' + text)); }
+      else h.appendChild(document.createTextNode(text));
+    }
+    part(null, null, 'OK abspielen');
+    ['yellow', 'blue'].forEach(function (k) {
+      if (keymap[k] !== 'none') part(keyClass(k), keyLabel(k), keymap[k] === 'random' ? 'Zufall' : 'Favorit');
+    });
+    part('k-red', 'Rot', 'Bildschirm aus');
+    part('k-grn', 'Grün', 'Menü');
+  }
+
+  var menuOpen = false;
+  function openMenu() {
+    if (menuOpen) { closeMenu(); return; }
+    menuOpen = true;
+    show(renderMenu);
+  }
+  function closeMenu() {
+    if (!menuOpen) return;
+    menuOpen = false;
+    back();
+  }
+
+  function renderMenu(v) {
+    v.appendChild(el('h2', null, 'Einstellungen – OK ändert, Grün oder Zurück schließt'));
+
+    v.appendChild(el('h2', 'sub', 'Farbtasten'));
+    var keys = el('div', 'list');
+    ['yellow', 'blue'].forEach(function (k) {
+      var r = el('div', 'row setting f');
+      var name = el('div', 't');
+      var b = el('b', keyClass(k), keyLabel(k));
+      name.appendChild(b);
+      var val = el('div', 'val', ACTIONS[keymap[k]]);
+      r.appendChild(name);
+      r.appendChild(val);
+      r.onclick = function () {
+        var next = ACTION_ORDER[(ACTION_ORDER.indexOf(keymap[k]) + 1) % ACTION_ORDER.length];
+        keymap[k] = next;
+        save('keymap', keymap);
+        val.textContent = ACTIONS[next];
+        updateHint();
+      };
+      keys.appendChild(r);
+    });
+    v.appendChild(keys);
+
+    v.appendChild(el('h2', 'sub', 'Suchkacheln – OK zum Bearbeiten, leer lassen zum Löschen'));
+    var box = el('div', 'chipedit');
+    v.appendChild(box);
+    function redraw(focusIndex) {
+      box.innerHTML = '';
+      chips.forEach(function (c, i) {
+        var input = chipInput(c, function (value) {
+          value = value.trim();
+          var next = chips.slice();
+          if (value) next[i] = value; else next.splice(i, 1);
+          chips = sanitizeChips(next);
+          save('chips', chips);
+          redraw(Math.min(i, chips.length));
+        });
+        box.appendChild(input);
+      });
+      if (chips.length < MAX_CHIPS) {
+        var add = chipInput('', function (value) {
+          value = value.trim();
+          if (!value) return;
+          chips = sanitizeChips(chips.concat([value]));
+          save('chips', chips);
+          redraw(chips.length);
+        });
+        add.placeholder = '+ neue Kachel';
+        add.classList.add('add');
+        box.appendChild(add);
+      }
+      var reset = el('div', 'chip f reset', 'Standard wiederherstellen');
+      reset.onclick = function () {
+        chips = DEFAULT_CHIPS.slice();
+        save('chips', chips);
+        toast('Suchkacheln zurückgesetzt');
+        redraw(0);
+      };
+      box.appendChild(reset);
+      if (focusIndex !== undefined) setFocus(box.querySelectorAll('.f')[focusIndex]);
+    }
+    redraw();
+    setFocus(focusables()[0]);
+  }
+
+  /**
+   * Eingabefeld für eine Suchkachel: OK öffnet die Bildschirmtastatur. Übernommen
+   * wird beim Verlassen des Feldes (Enter, Zurück oder Fertig auf der Tastatur).
+   */
+  function chipInput(value, onCommit) {
+    var input = el('input', 'chipin f');
+    input.type = 'text';
+    input.value = value;
+    input.onclick = function () { input.focus(); };
+    input.addEventListener('keydown', function (e) {
+      if (e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); input.blur(); }
+    });
+    input.addEventListener('blur', function () {
+      if (input.value.trim() !== value) onCommit(input.value);
+    });
+    return input;
   }
 
   // ------------------------------------------------------------ Bildschirm aus
@@ -470,8 +661,31 @@
     });
   }
   var screenOff = false;
+  var screenOffPending = false;
+  // webOS schaltet das Panel bei jeder Eingabe wieder ein. Schaltet man aus, solange
+  // die rote Taste noch gedrückt ist, weckt ihr Loslassen den Bildschirm nach ~100 ms.
+  // Darum: auf keyup warten (höchstens 1,5 s), dann noch 600 ms Ruhe.
+  function waitForKeyRelease() {
+    return new Promise(function (resolve) {
+      var done = false, timer = null;
+      function finish() {
+        if (done) return;
+        done = true;
+        document.removeEventListener('keyup', finish, true);
+        clearTimeout(timer);
+        setTimeout(resolve, 600);
+      }
+      document.addEventListener('keyup', finish, true);
+      timer = setTimeout(finish, 1500);
+    });
+  }
   function screenOffNow() {
-    tvPower('turnOffScreen').then(function (ok) {
+    if (screenOffPending) return;
+    screenOffPending = true;
+    waitForKeyRelease().then(function () {
+      return tvPower('turnOffScreen');
+    }).then(function (ok) {
+      screenOffPending = false;
       if (ok) { screenOff = true; } else { toast('Bildschirm aus nicht möglich (Homebrew Channel / Root?)', 4000); }
     });
   }
@@ -489,8 +703,8 @@
     var k = e.keyCode;
     if (screenOff) { e.preventDefault(); screenOnNow(); return; }
 
-    // Beim Tippen im Suchfeld gehören die Tasten der Bildschirmtastatur
-    if (document.activeElement && document.activeElement.id === 'q') {
+    // Beim Tippen (Suchfeld, Suchkacheln) gehören die Tasten der Bildschirmtastatur
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') {
       if (k === KEY.BACK || k === KEY.ESC) { e.preventDefault(); document.activeElement.blur(); }
       return;
     }
@@ -503,13 +717,13 @@
       case KEY.DOWN: move('down'); break;
       case KEY.OK: if (focused) focused.click(); break;
       case KEY.RED: case 166: screenOffNow(); break;
-      case KEY.YELLOW: case 170:
-        if (focused && focused.station) toggleFav(focused.station);
-        else if (current) toggleFav(current);
-        break;
+      case KEY.GREEN: case 172: openMenu(); break;
+      case KEY.YELLOW: case 170: if (!menuOpen) runKeyAction(keymap.yellow); break;
+      case KEY.BLUE: case 191: if (!menuOpen) runKeyAction(keymap.blue); break;
       case KEY.PLAY: case KEY.PAUSE: case KEY.PLAYPAUSE: togglePause(); break;
       case KEY.STOP: case 48: stop(); break;
       case KEY.BACK: case KEY.ESC:
+        if (menuOpen) { closeMenu(); break; }
         if (!back()) {
           var now = Date.now();
           if (now - lastBack < 2000) { window.close(); }
@@ -519,7 +733,8 @@
       default:
         if (k >= 49 && k <= 57) {
           var s = favs[k - 49];
-          if (s) play(s); else toast('Taste ' + (k - 48) + ' ist noch frei – Sender mit Gelb speichern');
+          if (s) play(s);
+          else toast('Taste ' + (k - 48) + ' ist noch frei – Sender markieren und ' + favKeyName() + ' drücken');
         } else {
           handled = false;
         }
@@ -537,6 +752,7 @@
   });
 
   // ------------------------------------------------------------ Start
+  updateHint();
   show(renderHome);
   if (lastStation) play(lastStation);
 })();

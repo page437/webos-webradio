@@ -9,6 +9,8 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 - **Suche** nach Sendername *und* Thema, mit Synonymen: „Silvester“ findet auch Sender mit den Schlagwörtern *new year*, *neujahr*, *party*; „Weihnachten“ auch *christmas*, *xmas* usw.
 - Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
+- **Zufallssender** (Gelb): spielt einen zufälligen Sender aus der gerade angezeigten Liste – im Genre aus dem Genre, nach einer Suche aus den Treffern, auf der Startseite aus den Favoriten
+- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen, **Suchkacheln** selbst festlegen (ändern, löschen, neue anlegen, Standard wiederherstellen)
 - **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
 - Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
 - Startet mit dem zuletzt gehörten Sender
@@ -21,7 +23,9 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 | Pfeile / OK | Navigieren / abspielen (OK auf laufendem Sender = Pause) |
 | 1–9 | Favorit abspielen |
 | 0 / Stop | Stopp |
-| Gelb | markierten Sender als Favorit speichern bzw. entfernen |
+| Gelb | Zufallssender aus der angezeigten Liste (im Menü änderbar) |
+| Blau | markierten Sender als Favorit speichern bzw. entfernen (im Menü änderbar) |
+| Grün | Menü: Farbtasten belegen, Suchkacheln bearbeiten |
 | Rot | Bildschirm aus (jede Taste schaltet ihn wieder ein) |
 | Play / Pause | Wiedergabe fortsetzen / anhalten |
 | Zurück | eine Ansicht zurück, auf der Startseite zweimal = beenden |

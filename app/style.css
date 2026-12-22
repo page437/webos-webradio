@@ -7,7 +7,7 @@ html, body {
 header { display: flex; align-items: baseline; justify-content: space-between; padding: 36px 70px 10px; }
 h1 { margin: 0; font-size: 56px; font-weight: 700; letter-spacing: 1px; }
 #hint { font-size: 26px; color: #9aa7b4; }
-.k-red { color: #ff5a5a; } .k-yel { color: #ffd84a; }
+.k-red { color: #ff5a5a; } .k-yel { color: #ffd84a; } .k-blu { color: #5aa9ff; } .k-grn { color: #5ad17a; }
 
 main { position: absolute; top: 120px; bottom: 150px; left: 0; right: 0; overflow: hidden; padding: 0 70px; }
 h2 { font-size: 34px; margin: 22px 0 14px; color: #b9c6d2; font-weight: 600; }
@@ -74,3 +74,16 @@ footer {
   position: absolute; left: 50%; top: 60px; transform: translateX(-50%);
   background: #000c; padding: 20px 40px; border-radius: 14px; font-size: 30px; z-index: 50;
 }
+
+/* Menü (Grün) */
+h2.sub { font-size: 28px; margin: 26px 0 12px; color: #8c99a6; }
+.row.setting { height: 76px; }
+.row.setting .t { font-size: 32px; }
+.row.setting .val { font-size: 30px; color: #4fb3ff; }
+.chipedit { display: flex; flex-wrap: wrap; gap: 14px; }
+.chipin {
+  width: 270px; font-size: 26px; padding: 12px 22px; border-radius: 40px;
+  border: 3px solid #2c3742; background: #1f2731; color: #fff; outline: none;
+}
+.chipin.add { border-style: dashed; }
+.chip.reset { background: #3a2a2a; }
