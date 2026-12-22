@@ -13,7 +13,8 @@ main { position: absolute; top: 120px; bottom: 150px; left: 0; right: 0; overflo
 h2 { font-size: 34px; margin: 22px 0 14px; color: #b9c6d2; font-weight: 600; }
 
 /* Favoriten */
-.favs { display: flex; gap: 18px; }
+.favs { display: flex; }
+.favs > * { margin-right: 18px; }
 .fav {
   width: 178px; height: 150px; border-radius: 16px; background: #1c232b;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -32,11 +33,13 @@ h2 { font-size: 34px; margin: 22px 0 14px; color: #b9c6d2; font-weight: 600; }
 }
 
 /* Liste */
-.list { display: flex; flex-direction: column; gap: 10px; }
+.list { display: flex; flex-direction: column; }
+.list > * { margin-bottom: 10px; }
 .row {
-  display: flex; align-items: center; gap: 24px; padding: 12px 22px;
+  display: flex; align-items: center; padding: 12px 22px;
   border-radius: 14px; background: #1a2027; height: 92px; flex: none;
 }
+.row > * + * { margin-left: 24px; }
 .row img { width: 68px; height: 68px; object-fit: contain; border-radius: 10px; background: #fff1; flex: none; }
 .row .t { flex: 1; min-width: 0; }
 .row .n { font-size: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -45,12 +48,15 @@ h2 { font-size: 34px; margin: 22px 0 14px; color: #b9c6d2; font-weight: 600; }
 .msg { font-size: 32px; color: #9aa7b4; margin-top: 40px; }
 
 /* Suche */
-.searchbar { display: flex; gap: 18px; align-items: center; }
+.searchbar { display: flex; align-items: center; }
+.searchbar > * + * { margin-left: 18px; }
+.chip.take { background: #1e5631; white-space: nowrap; }
 #q {
   flex: 1; font-size: 38px; padding: 18px 26px; border-radius: 14px; border: 3px solid #2c3742;
   background: #1a2027; color: #fff; outline: none;
 }
-.chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.chips { display: flex; flex-wrap: wrap; margin-top: 18px; }
+.chips > *, .chipedit > * { margin: 0 14px 14px 0; }
 .chip { padding: 12px 26px; border-radius: 40px; background: #1f2731; font-size: 26px; }
 
 /* Fokus */
@@ -61,8 +67,9 @@ h2 { font-size: 34px; margin: 22px 0 14px; color: #b9c6d2; font-weight: 600; }
 /* Player */
 footer {
   position: absolute; left: 0; right: 0; bottom: 0; height: 130px;
-  display: flex; align-items: center; gap: 28px; padding: 0 70px; background: #0b0e11; border-top: 2px solid #222b34;
+  display: flex; align-items: center; padding: 0 70px; background: #0b0e11; border-top: 2px solid #222b34;
 }
+footer > * + * { margin-left: 28px; }
 #np-logo { width: 90px; height: 90px; object-fit: contain; border-radius: 12px; background: #fff1; }
 #np-text { flex: 1; min-width: 0; }
 #np-name { font-size: 38px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -80,10 +87,14 @@ h2.sub { font-size: 28px; margin: 26px 0 12px; color: #8c99a6; }
 .row.setting { height: 76px; }
 .row.setting .t { font-size: 32px; }
 .row.setting .val { font-size: 30px; color: #4fb3ff; }
-.chipedit { display: flex; flex-wrap: wrap; gap: 14px; }
+.chipedit { display: flex; flex-wrap: wrap; }
 .chipin {
   width: 270px; font-size: 26px; padding: 12px 22px; border-radius: 40px;
   border: 3px solid #2c3742; background: #1f2731; color: #fff; outline: none;
 }
 .chipin.add { border-style: dashed; }
 .chip.reset { background: #3a2a2a; }
+
+/* Eigene Kacheln auf der Startseite */
+.tile.own { background: #2e4053; }
+.tile.own.empty { background: #1c232b; color: #7d8b99; font-size: 24px; font-weight: 400; }

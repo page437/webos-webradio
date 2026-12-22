@@ -10,7 +10,8 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 - Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
 - **Zufallssender** (Gelb): spielt einen zufälligen Sender aus der gerade angezeigten Liste – im Genre aus dem Genre, nach einer Suche aus den Treffern, auf der Startseite aus den Favoriten
-- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen, **Suchkacheln** selbst festlegen (ändern, löschen, neue anlegen, Standard wiederherstellen)
+- **Meine Kacheln**: eigene Suchbegriffe als Kacheln auf der Startseite (unter den Genres) und auf der Suchseite; nach einer Suche übernimmt „＋ Als Kachel übernehmen“ den Begriff
+- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen, eigene Kacheln ändern, löschen, neu anlegen oder auf Standard zurücksetzen
 - **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
 - Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
 - Startet mit dem zuletzt gehörten Sender

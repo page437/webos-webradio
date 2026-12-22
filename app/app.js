@@ -255,12 +255,23 @@
       if (e === focused) return;
       var b = e.getBoundingClientRect();
       var bx = b.left + b.width / 2, by = b.top + b.height / 2;
-      var dx = bx - ax, dy = by - ay, main, cross;
-      if (dir === 'left') { if (b.right > a.left + 1) return; main = -dx; cross = Math.abs(dy); }
-      if (dir === 'right') { if (b.left < a.right - 1) return; main = dx; cross = Math.abs(dy); }
-      if (dir === 'up') { if (b.bottom > a.top + 1) return; main = -dy; cross = Math.abs(dx); }
-      if (dir === 'down') { if (b.top < a.bottom - 1) return; main = dy; cross = Math.abs(dx); }
-      var score = main + cross * 2.5;
+      var dx = bx - ax, dy = by - ay, score;
+      // Nach Mittelpunkten, nicht nach Kanten: die markierte Kachel ist
+      // vergrößert und überlappt ihre direkten Nachbarn.
+      var MIN = 8;
+      var sameRow = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) / 2;
+      if (dir === 'left' || dir === 'right') {
+        var d = dir === 'left' ? -dx : dx;
+        if (d < MIN) return;
+        // Erst in derselben Zeile bleiben, nur am Zeilenende weiter
+        score = sameRow ? d : 100000 + d + Math.abs(dy) * 2.5;
+      } else {
+        var v = dir === 'up' ? -dy : dy;
+        if (v < MIN || sameRow) return;
+        // Von einer breiten Zeile (z. B. Einstellung) zur linken Kachel darunter
+        var cross = a.width > b.width * 2 ? Math.abs(b.left - a.left) : Math.abs(dx);
+        score = v * 3 + cross;
+      }
       if (score < bestScore) { bestScore = score; best = e; }
     });
     if (best) setFocus(best);
@@ -320,6 +331,18 @@
       tiles.appendChild(t);
     });
     v.appendChild(tiles);
+
+    v.appendChild(el('h2', null, 'Meine Kacheln'));
+    var own = el('div', 'tiles');
+    chips.forEach(function (c) {
+      var t = el('div', 'tile own f', c);
+      t.onclick = function () { openList('„' + c + '“', function () { return stationsForQuery(c); }); };
+      own.appendChild(t);
+    });
+    var add = el('div', 'tile own empty f', chips.length ? '＋ Kacheln bearbeiten (Grün)' : 'Noch keine eigenen Kacheln – Grün drücken');
+    add.onclick = openMenu;
+    own.appendChild(add);
+    v.appendChild(own);
   }
 
   function openList(title, loader) {
@@ -373,6 +396,10 @@
       if (e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); input.blur(); runSearch(input.value); }
     });
     bar.appendChild(input);
+    var take = el('div', 'chip take f hidden');
+    take.id = 'take';
+    take.onclick = function () { addChip(lastQuery); };
+    bar.appendChild(take);
     v.appendChild(bar);
     var chipRow = el('div', 'chips');
     chips.forEach(function (c) {
@@ -380,7 +407,7 @@
       ch.onclick = function () { input.value = c; runSearch(c); };
       chipRow.appendChild(ch);
     });
-    if (!chips.length) chipRow.appendChild(el('div', 'msg', 'Keine Suchkacheln – im Menü (Grün) anlegen'));
+    if (!chips.length) chipRow.appendChild(el('div', 'msg', 'Keine eigenen Kacheln – im Menü (Grün) anlegen'));
     v.appendChild(chipRow);
     var box = el('div', 'list');
     box.id = 'results';
@@ -398,12 +425,36 @@
     if (!box) return;
     box.innerHTML = '';
     box.appendChild(el('div', 'msg', 'Suche „' + q + '“ …'));
+    updateTake();
     stationsForQuery(q).then(function (list) {
       if (!document.body.contains(box)) return;
       var keep = focused;
       fillList(box, list);
       if (quiet && keep && document.body.contains(keep)) setFocus(keep);
     });
+  }
+
+  /** Knopf neben dem Suchfeld: den letzten Suchbegriff als eigene Kachel übernehmen. */
+  function updateTake() {
+    var take = $('take');
+    if (!take) return;
+    if (!lastQuery) { take.classList.add('hidden'); return; }
+    take.classList.remove('hidden');
+    take.textContent = hasChip(lastQuery) ? '✓ Ist eine Kachel' : '＋ Als Kachel übernehmen';
+  }
+  function hasChip(q) {
+    var lq = q.trim().toLowerCase();
+    return chips.some(function (c) { return c.toLowerCase() === lq; });
+  }
+  function addChip(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    if (hasChip(q)) { toast('„' + q + '“ ist schon eine Kachel'); return; }
+    if (chips.length >= MAX_CHIPS) { toast('Höchstens ' + MAX_CHIPS + ' Kacheln – im Menü (Grün) eine löschen'); return; }
+    chips = sanitizeChips(chips.concat([q]));
+    save('chips', chips);
+    toast('„' + q + '“ liegt jetzt als Kachel auf der Startseite');
+    updateTake();
   }
 
   // ------------------------------------------------------------ Wiedergabe
@@ -581,7 +632,7 @@
     });
     v.appendChild(keys);
 
-    v.appendChild(el('h2', 'sub', 'Suchkacheln – OK zum Bearbeiten, leer lassen zum Löschen'));
+    v.appendChild(el('h2', 'sub', 'Meine Kacheln (Startseite und Suche) – OK zum Bearbeiten, leer lassen zum Löschen'));
     var box = el('div', 'chipedit');
     v.appendChild(box);
     function redraw(focusIndex) {
@@ -613,7 +664,7 @@
       reset.onclick = function () {
         chips = DEFAULT_CHIPS.slice();
         save('chips', chips);
-        toast('Suchkacheln zurückgesetzt');
+        toast('Kacheln zurückgesetzt');
         redraw(0);
       };
       box.appendChild(reset);
