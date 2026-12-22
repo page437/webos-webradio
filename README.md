@@ -5,13 +5,13 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 
 ## Funktionen
 
-- **Genre-Kacheln**: Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party, Silvester, Kinder, Regional (RLP & NRW)
+- **Kacheln** (alle frei einstellbar, Standard-Genres): Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party & Silvester, Kinder, Regional (RLP & NRW)
 - **Suche** nach Sendername *und* Thema, mit Synonymen: „Silvester“ findet auch Sender mit den Schlagwörtern *new year*, *neujahr*, *party*; „Weihnachten“ auch *christmas*, *xmas* usw.
 - Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
 - **Zufallssender** (Gelb): spielt einen zufälligen Sender aus der gerade angezeigten Liste – im Genre aus dem Genre, nach einer Suche aus den Treffern, auf der Startseite aus den Favoriten
-- **Meine Kacheln**: eigene Suchbegriffe als Kacheln auf der Startseite (unter den Genres) und auf der Suchseite; nach einer Suche übernimmt „＋ Als Kachel übernehmen“ den Begriff
-- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen, eigene Kacheln ändern, löschen, neu anlegen oder auf Standard zurücksetzen
+- Nach einer Suche übernimmt „＋ Als Kachel übernehmen“ den Suchbegriff als neue Kachel
+- **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen; alle Kacheln umbenennen, löschen, neu anlegen und umfärben (🎨). Neue Kacheln bekommen automatisch eine Farbe, die sich von den Nachbarn abhebt. „Standard-Genres hinzufügen“ holt gelöschte Genres an ihren alten Platz zurück
 - **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
 - Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
 - Startet mit dem zuletzt gehörten Sender
@@ -26,7 +26,7 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 | 0 / Stop | Stopp |
 | Gelb | Zufallssender aus der angezeigten Liste (im Menü änderbar) |
 | Blau | markierten Sender als Favorit speichern bzw. entfernen (im Menü änderbar) |
-| Grün | Menü: Farbtasten belegen, Suchkacheln bearbeiten |
+| Grün | Menü: Farbtasten belegen, Kacheln bearbeiten |
 | Rot | Bildschirm aus (jede Taste schaltet ihn wieder ein) |
 | Play / Pause | Wiedergabe fortsetzen / anhalten |
 | Zurück | eine Ansicht zurück, auf der Startseite zweimal = beenden |

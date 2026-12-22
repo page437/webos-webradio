@@ -30,9 +30,7 @@
     { name: 'Country', color: '#7d6608', tags: ['country'] },
     { name: 'Nachrichten & Talk', color: '#34495e', tags: ['news', 'nachrichten', 'talk', 'information', 'info'] },
     { name: 'Weihnachten', color: '#a93226', tags: ['christmas', 'weihnachten', 'xmas', 'weihnachtsmusik'] },
-    { name: 'Party', color: '#b7950b', tags: ['party', 'partyhits', 'party music'] },
-    { name: 'Silvester', color: '#4a235a', tags: ['silvester', 'new year', 'newyear', 'neujahr', 'nye', "new year's eve"],
-      names: ['silvester', 'new year'] },
+    { name: 'Party & Silvester', color: '#b7950b', tags: ['party', 'partyhits', 'silvester', 'new year', 'neujahr'] },
     { name: 'Kinder', color: '#239b56', tags: ['kinder', 'kids', 'children'] },
     { name: 'Regional (RLP & NRW)', color: '#1a5276', regional: true }
   ];
@@ -54,9 +52,13 @@
     hiphop: ['hip hop', 'hiphop', 'rap'], rap: ['rap', 'hip hop', 'deutschrap']
   };
 
-  // Suchkacheln unter dem Suchfeld (im Menü auf Grün änderbar)
-  var DEFAULT_CHIPS = ['Weihnachten', 'Silvester', 'SWR', 'RPR1', 'Antenne', 'Radio Bob', '80er', 'Schlager', 'Karneval'];
-  var MAX_CHIPS = 24;
+  // Kacheln auf der Startseite: Genres und eigene Suchbegriffe, alles im Menü
+  // (Grün) änderbar. Farben aus einer Palette, die zum dunklen Hintergrund passt.
+  var MAX_TILES = 48;
+  var TILE_COLUMNS = 6;
+  var SEARCH_COLOR = '#1b4f72';
+  var PALETTE = ['#c0392b', '#d35400', '#b7950b', '#7d6608', '#239b56', '#117a65', '#0e6655', '#1f618d',
+    '#2c3e50', '#34495e', '#6c3483', '#8e44ad', '#4a235a', '#a93226', '#7f3b1d', '#5d4037', '#784212'];
 
   // Belegbare Farbtasten und ihre Aktionen (Menü auf Grün)
   var ACTIONS = {
@@ -82,17 +84,69 @@
   var favs = load('favs', [null, null, null, null, null, null, null, null, null]);
   var lastStation = load('last', null);
   var lastQuery = '';
-  var chips = sanitizeChips(load('chips', DEFAULT_CHIPS));
+  var tiles = loadTiles();
   var keymap = sanitizeKeymap(load('keymap', DEFAULT_KEYMAP));
 
-  function sanitizeChips(list) {
-    if (!Array.isArray(list)) return DEFAULT_CHIPS.slice();
-    var out = [];
-    list.forEach(function (c) {
-      c = typeof c === 'string' ? c.trim() : '';
-      if (c && out.indexOf(c) < 0 && out.length < MAX_CHIPS) out.push(c);
+  function genreByName(name) {
+    for (var i = 0; i < GENRES.length; i++) if (GENRES[i].name === name) return GENRES[i];
+    return null;
+  }
+  function defaultTiles() {
+    return GENRES.map(function (g) { return { name: g.name, color: g.color, genre: g.name }; });
+  }
+  /** Bereinigt eine gespeicherte Kachelliste: Namen eindeutig, Farbe gültig, Genre-Bezug erhalten. */
+  function sanitizeTiles(list) {
+    if (!Array.isArray(list)) return defaultTiles();
+    var out = [], seen = {};
+    list.forEach(function (t) {
+      var name = t && typeof t.name === 'string' ? t.name.trim() : '';
+      if (!name || seen[name.toLowerCase()] || out.length >= MAX_TILES) return;
+      seen[name.toLowerCase()] = true;
+      var tile = { name: name, color: /^#[0-9a-f]{6}$/i.test(t.color || '') ? t.color : null };
+      if (t.genre && genreByName(t.genre)) tile.genre = t.genre;
+      out.push(tile);
     });
+    out.forEach(function (t, i) { if (!t.color) t.color = suggestColor(out.slice(0, i)); });
     return out;
+  }
+  function loadTiles() {
+    var stored = load('tiles', null);
+    if (stored) return sanitizeTiles(stored);
+    // Umstieg von 1.2.x: die bisherigen Suchkacheln hinter die Genres hängen
+    var list = defaultTiles();
+    var old = load('chips', null);
+    if (Array.isArray(old)) old.forEach(function (c) { if (typeof c === 'string') list.push({ name: c }); });
+    var out = sanitizeTiles(list);
+    save('tiles', out);
+    return out;
+  }
+  function saveTiles() { save('tiles', tiles); }
+
+  // Farbvorschlag: möglichst anders als die Nachbarkacheln links und darüber
+  // (Startseite, die Suche-Kachel steht vorne) und möglichst selten benutzt.
+  function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function colorDist(a, b) {
+    a = rgb(a); b = rgb(b);
+    var dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+    return Math.sqrt(2 * dr * dr + 4 * dg * dg + 3 * db * db);
+  }
+  function suggestColor(before, skip) {
+    var pos = before.length + 1;
+    function colorAt(p) { return p === 0 ? SEARCH_COLOR : (before[p - 1] && before[p - 1].color); }
+    var near = [];
+    if (pos % TILE_COLUMNS !== 0) near.push(colorAt(pos - 1));
+    if (pos >= TILE_COLUMNS) near.push(colorAt(pos - TILE_COLUMNS));
+    near = near.filter(Boolean);
+    var used = {};
+    before.forEach(function (t) { used[t.color] = (used[t.color] || 0) + 1; });
+    var best = PALETTE[0], bestScore = -Infinity;
+    PALETTE.forEach(function (c) {
+      if (c === skip) return;
+      var d = near.length ? Math.min.apply(null, near.map(function (n) { return colorDist(c, n); })) : 400;
+      var score = Math.min(d, 400) - (used[c] || 0) * 80;
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    return best;
   }
   function sanitizeKeymap(m) {
     var out = {};
@@ -322,31 +376,28 @@
     }
     v.appendChild(row);
 
-    v.appendChild(el('h2', null, 'Genres'));
-    var tiles = el('div', 'tiles');
+    v.appendChild(el('h2', null, 'Kacheln'));
+    var grid = el('div', 'tiles');
     var search = el('div', 'tile f', '🔍 Suche');
-    search.style.background = '#1b4f72';
+    search.style.background = SEARCH_COLOR;
     search.onclick = function () { show(renderSearch); };
-    tiles.appendChild(search);
-    GENRES.forEach(function (g) {
-      var t = el('div', 'tile f', g.name);
-      t.style.background = g.color;
-      t.onclick = function () { openList(g.name, function () { return stationsForGenre(g); }); };
-      tiles.appendChild(t);
+    grid.appendChild(search);
+    tiles.forEach(function (t) {
+      var d = el('div', 'tile f', t.name);
+      d.style.background = t.color;
+      d.onclick = function () { openTile(t); };
+      grid.appendChild(d);
     });
-    v.appendChild(tiles);
+    var edit = el('div', 'tile own empty f', '＋ Kacheln bearbeiten (Grün)');
+    edit.onclick = openMenu;
+    grid.appendChild(edit);
+    v.appendChild(grid);
+  }
 
-    v.appendChild(el('h2', null, 'Meine Kacheln'));
-    var own = el('div', 'tiles');
-    chips.forEach(function (c) {
-      var t = el('div', 'tile own f', c);
-      t.onclick = function () { openList('„' + c + '“', function () { return stationsForQuery(c); }); };
-      own.appendChild(t);
-    });
-    var add = el('div', 'tile own empty f', chips.length ? '＋ Kacheln bearbeiten (Grün)' : 'Noch keine eigenen Kacheln – Grün drücken');
-    add.onclick = openMenu;
-    own.appendChild(add);
-    v.appendChild(own);
+  /** Genre-Kacheln suchen nach ihren Schlagwörtern, eigene nach ihrem Namen. */
+  function openTile(t) {
+    var g = t.genre && genreByName(t.genre);
+    openList(t.name, function () { return g ? stationsForGenre(g) : stationsForQuery(t.name); });
   }
 
   function openList(title, loader) {
@@ -405,14 +456,6 @@
     take.onclick = function () { addChip(lastQuery); };
     bar.appendChild(take);
     v.appendChild(bar);
-    var chipRow = el('div', 'chips');
-    chips.forEach(function (c) {
-      var ch = el('div', 'chip f', c);
-      ch.onclick = function () { input.value = c; runSearch(c); };
-      chipRow.appendChild(ch);
-    });
-    if (!chips.length) chipRow.appendChild(el('div', 'msg', 'Keine eigenen Kacheln – im Menü (Grün) anlegen'));
-    v.appendChild(chipRow);
     var box = el('div', 'list');
     box.id = 'results';
     box.style.marginTop = '24px';
@@ -444,20 +487,23 @@
     if (!take) return;
     if (!lastQuery) { take.classList.add('hidden'); return; }
     take.classList.remove('hidden');
-    take.textContent = hasChip(lastQuery) ? '✓ Ist eine Kachel' : '＋ Als Kachel übernehmen';
+    take.textContent = hasTile(lastQuery) ? '✓ Ist eine Kachel' : '＋ Als Kachel übernehmen';
   }
-  function hasChip(q) {
-    var lq = q.trim().toLowerCase();
-    return chips.some(function (c) { return c.toLowerCase() === lq; });
+  function hasTile(name) {
+    var ln = name.trim().toLowerCase();
+    return tiles.some(function (t) { return t.name.toLowerCase() === ln; });
+  }
+  function addTile(name) {
+    name = (name || '').trim();
+    if (!name) return false;
+    if (hasTile(name)) { toast('„' + name + '“ ist schon eine Kachel'); return false; }
+    if (tiles.length >= MAX_TILES) { toast('Höchstens ' + MAX_TILES + ' Kacheln – im Menü (Grün) eine löschen'); return false; }
+    tiles.push({ name: name, color: suggestColor(tiles) });
+    saveTiles();
+    return true;
   }
   function addChip(q) {
-    q = (q || '').trim();
-    if (!q) return;
-    if (hasChip(q)) { toast('„' + q + '“ ist schon eine Kachel'); return; }
-    if (chips.length >= MAX_CHIPS) { toast('Höchstens ' + MAX_CHIPS + ' Kacheln – im Menü (Grün) eine löschen'); return; }
-    chips = sanitizeChips(chips.concat([q]));
-    save('chips', chips);
-    toast('„' + q + '“ liegt jetzt als Kachel auf der Startseite');
+    if (addTile(q)) toast('„' + q.trim() + '“ liegt jetzt als Kachel auf der Startseite');
     updateTake();
   }
 
@@ -636,53 +682,86 @@
     });
     v.appendChild(keys);
 
-    v.appendChild(el('h2', 'sub', 'Meine Kacheln (Startseite und Suche) – OK zum Bearbeiten, leer lassen zum Löschen'));
-    var box = el('div', 'chipedit');
+    v.appendChild(el('h2', 'sub', 'Kacheln der Startseite – Name: OK zum Bearbeiten, leer lassen löscht · 🎨 Farbe wechseln'));
+    var box = el('div', 'tileedit');
     v.appendChild(box);
-    function redraw(focusIndex) {
+    function redraw(focusEl) {
       box.innerHTML = '';
-      chips.forEach(function (c, i) {
-        var input = chipInput(c, function (value) {
+      tiles.forEach(function (t, i) {
+        var card = el('div', 'tilecard');
+        var input = textInput(t.name, function (value) {
           value = value.trim();
-          var next = chips.slice();
-          if (value) next[i] = value; else next.splice(i, 1);
-          chips = sanitizeChips(next);
-          save('chips', chips);
-          redraw(Math.min(i, chips.length));
+          if (!value) {
+            tiles.splice(i, 1);
+            toast('Kachel „' + t.name + '“ gelöscht');
+          } else if (value.toLowerCase() !== t.name.toLowerCase() && hasTile(value)) {
+            toast('„' + value + '“ gibt es schon');
+          } else {
+            t.name = value;
+          }
+          saveTiles();
+          redraw(i);
         });
-        box.appendChild(input);
+        input.style.background = t.color;
+        var paint = el('div', 'paint f', '🎨');
+        paint.onclick = function () {
+          t.color = PALETTE[(PALETTE.indexOf(t.color) + 1) % PALETTE.length];
+          input.style.background = t.color;
+          saveTiles();
+        };
+        card.appendChild(input);
+        card.appendChild(paint);
+        box.appendChild(card);
       });
-      if (chips.length < MAX_CHIPS) {
-        var add = chipInput('', function (value) {
-          value = value.trim();
-          if (!value) return;
-          chips = sanitizeChips(chips.concat([value]));
-          save('chips', chips);
-          redraw(chips.length);
+      var tools = el('div', 'tiletools');
+      if (tiles.length < MAX_TILES) {
+        var add = textInput('', function (value) {
+          if (addTile(value)) redraw('new');
         });
         add.placeholder = '+ neue Kachel';
         add.classList.add('add');
-        box.appendChild(add);
+        add.style.background = suggestColor(tiles);
+        tools.appendChild(add);
       }
-      var reset = el('div', 'chip f reset', 'Standard wiederherstellen');
-      reset.onclick = function () {
-        chips = DEFAULT_CHIPS.slice();
-        save('chips', chips);
-        toast('Kacheln zurückgesetzt');
-        redraw(0);
+      var restore = el('div', 'chip f reset', 'Standard-Genres hinzufügen');
+      restore.onclick = function () {
+        var added = 0;
+        GENRES.forEach(function (g) {
+          var present = tiles.some(function (t) { return t.genre === g.name; });
+          if (present || hasTile(g.name) || tiles.length >= MAX_TILES) return;
+          // An den alten Platz: hinter das letzte Genre, das in der Standardliste davor kommt
+          var gi = GENRES.indexOf(g), at = 0;
+          tiles.forEach(function (t, k) {
+            var ti = t.genre ? GENRES.indexOf(genreByName(t.genre)) : -1;
+            if (ti >= 0 && ti < gi) at = k + 1;
+          });
+          tiles.splice(at, 0, { name: g.name, color: g.color, genre: g.name });
+          added++;
+        });
+        saveTiles();
+        toast(added ? added + ' Genre' + (added > 1 ? 's' : '') + ' wieder hinzugefügt' : 'Alle Standard-Genres sind schon da');
+        redraw('restore');
       };
-      box.appendChild(reset);
-      if (focusIndex !== undefined) setFocus(box.querySelectorAll('.f')[focusIndex]);
+      tools.appendChild(restore);
+      box.appendChild(tools);
+      var target = null;
+      if (focusEl === 'new') target = box.querySelector('.add') || restore;
+      else if (focusEl === 'restore') target = restore;
+      else if (typeof focusEl === 'number') {
+        var cards = box.querySelectorAll('.tilecard input');
+        target = cards[Math.min(focusEl, cards.length - 1)] || box.querySelector('.add');
+      }
+      if (target) setFocus(target);
     }
     redraw();
     setFocus(focusables()[0]);
   }
 
   /**
-   * Eingabefeld für eine Suchkachel: OK öffnet die Bildschirmtastatur. Übernommen
-   * wird beim Verlassen des Feldes (Enter, Zurück oder Fertig auf der Tastatur).
+   * Eingabefeld: OK öffnet die Bildschirmtastatur. Übernommen wird beim
+   * Verlassen des Feldes (Enter, Zurück oder Fertig auf der Tastatur).
    */
-  function chipInput(value, onCommit) {
+  function textInput(value, onCommit) {
     var input = el('input', 'chipin f');
     input.type = 'text';
     input.value = value;
