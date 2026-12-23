@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.4.1';   // wie in appinfo.json
+  var VERSION = '1.5.0';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
@@ -582,6 +582,7 @@
     audio.play().catch(function () { /* Fehler kommt über 'error' */ });
     lastStation = slim(s);
     save('last', lastStation);
+    share(true);
     $('player').classList.remove('hidden');
     $('np-name').textContent = s.name.trim();
     $('np-info').textContent = shortInfo(s);
@@ -590,11 +591,26 @@
     // Klick an die Datenbank melden (hält die Beliebtheit aktuell)
     if (s.stationuuid) api('/json/url/' + s.stationuuid).catch(function () {});
   }
+  // Zuletzt gehörter Sender für andere Apps auf dem Fernseher (siehe README). Schreiben darf
+  // nur der Homebrew Channel; ohne ihn läuft das Radio normal weiter, nur ohne diese Datei.
+  var SHARED = '/media/internal/webradio-sender.json';
+  function share(playing) {
+    var s = current || lastStation;
+    if (!s) return Promise.resolve();
+    var text = JSON.stringify({ version: 1, playing: playing, name: (s.name || '').trim(), url: s.url_resolved || s.url,
+      fallbackUrl: s.url || '', logo: s.favicon || '', homepage: s.homepage || '', codec: s.codec || '', bitrate: s.bitrate || 0,
+      stationuuid: s.stationuuid || '', savedAt: Date.now() });
+    // Base64, damit kein Zeichen aus einem Sendernamen als Befehl gelesen werden kann.
+    var safe = btoa(unescape(encodeURIComponent(text)));
+    return luna('luna://org.webosbrew.hbchannel.service/exec', {
+      command: 'echo ' + safe + ' | base64 -d > ' + SHARED + '.part && chmod 644 ' + SHARED + '.part && mv ' + SHARED + '.part ' + SHARED });
+  }
   function togglePause() {
     if (!current) { if (lastStation) play(lastStation); return; }
-    if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+    if (audio.paused) { audio.play().catch(function () {}); share(true); } else { audio.pause(); share(false); }
   }
   function stop() {
+    share(false);
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -1020,7 +1036,7 @@
         if (menuOpen) { closeMenu(); break; }
         if (!back()) {
           var now = Date.now();
-          if (now - lastBack < 2000) { window.close(); }
+          if (now - lastBack < 2000) { share(false); setTimeout(function () { window.close(); }, 250); }
           else { lastBack = now; toast('Nochmal Zurück zum Beenden'); }
         }
         break;

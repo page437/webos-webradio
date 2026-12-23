@@ -22,6 +22,16 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 
 Die Kacheln speichern nur Name, Farbe und ggf. das Genre – die Senderliste wird bei jedem Öffnen frisch von radio-browser.info geholt. Favoriten (1–9) sind dagegen fest gespeicherte Sender.
 
+## Sender für andere Apps
+
+Das Webradio speichert den zuletzt gehörten Sender in `/media/internal/webradio-sender.json` (braucht den Homebrew Channel mit Root). Andere Apps auf demselben Fernseher können ihn dort lesen und weiterspielen:
+
+```json
+{ "version": 1, "playing": true, "name": "…", "url": "…", "fallbackUrl": "…", "logo": "…", "homepage": "…", "codec": "MP3", "bitrate": 128, "stationuuid": "…", "savedAt": 1767000000000 }
+```
+
+`playing` ist `false`, wenn das Radio angehalten oder beendet wurde. Wechselt man bei laufendem Radio nur die App, bleibt es `true`.
+
 ## Tasten
 
 | Taste | Funktion |
@@ -44,6 +54,14 @@ Die Kacheln speichern nur Name, Farbe und ggf. das Genre – die Senderliste wir
 Entwickelt und getestet für webOS 6 (2021er Modelle).
 
 ## Installation
+
+**Über den Homebrew Channel:** dort in den Einstellungen „Add repository“ wählen und diese Adresse eintragen. Danach steht Webradio in der App-Liste, Updates kommen auf demselben Weg.
+
+```text
+https://raw.githubusercontent.com/page437/webos-apps/main/repo.json
+```
+
+**Von Hand:**
 
 1. Die `.ipk` aus dem [neuesten Release](https://github.com/page437/webos-webradio/releases/latest) herunterladen.
 2. Mit dem [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) auf den Fernseher spielen.
