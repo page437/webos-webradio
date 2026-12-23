@@ -1,6 +1,6 @@
 {
   "name": "webos-webradio",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Webradio für LG-Fernseher mit webOS (Homebrew): Genres, Suche, Favoriten, Bildschirm aus",
   "license": "MIT",
   "private": true,

@@ -6,6 +6,8 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
+  var VERSION = '1.4.1';   // wie in appinfo.json
+
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
     'https://de1.api.radio-browser.info',
@@ -878,6 +880,7 @@
       }
     }
     redrawSources();
+    v.appendChild(el('h2', 'sub', 'Webradio ' + VERSION + ' · created with claude.ai by page437'));
     setFocus(focusables()[0]);
   }
 
