@@ -3,6 +3,8 @@
 Eine schlanke Internetradio-App für LG-Fernseher mit webOS (Homebrew).
 Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https://www.radio-browser.info).
 
+*created with [claude.ai](https://claude.ai) by page437*
+
 ## Funktionen
 
 - **Kacheln** (alle frei einstellbar, Standard-Genres): Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party & Silvester, Kinder, Regional (RLP & NRW)
@@ -43,7 +45,11 @@ Entwickelt und getestet für webOS 6 (2021er Modelle).
 
 ## Installation
 
-Die fertige `.ipk` aus den Releases mit dem [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) auf den Fernseher spielen.
+1. Die `.ipk` aus dem [neuesten Release](https://github.com/page437/webos-webradio/releases/latest) herunterladen.
+2. Mit dem [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) auf den Fernseher spielen.
+3. **Webradio** am Fernseher öffnen, eine Kachel wählen und einen Sender mit OK starten.
+
+Für eine neue Version genauso vorgehen. Welche Version läuft, steht ganz unten im grünen Menü.
 
 ## Selbst bauen
 
