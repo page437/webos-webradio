@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.6.1';   // wie in appinfo.json
+  var VERSION = '1.7.0';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
@@ -76,6 +76,45 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#26303a"/>' +
     '<circle cx="32" cy="36" r="12" fill="none" stroke="#7d8b99" stroke-width="4"/><circle cx="32" cy="36" r="3" fill="#7d8b99"/>' +
     '<path d="M18 18l28 -8" stroke="#7d8b99" stroke-width="4" stroke-linecap="round"/></svg>');
+
+  // ------------------------------------------------------------ Uhr
+  var DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober',
+    'November', 'Dezember'];
+  var BIG_SECONDS = 8;        // so lange bleibt die Uhr zur vollen Stunde groß
+  var NEW_YEAR_SECONDS = 30;  // und an Neujahr um Mitternacht
+  function two(n) { return n < 10 ? '0' + n : String(n); }
+  /** Jede Ziffer bekommt gleich viel Platz, damit die Uhr beim Zählen nicht wackelt. */
+  function digits(text) {
+    return text.split('').map(function (c) { return c === ':' ? '<i class="sep">:</i>' : '<i>' + c + '</i>'; }).join('');
+  }
+  /** Was groß zu sehen ist: null, 'hour', 'count' (letzte 10 Sekunden des Jahres) oder 'newyear'. */
+  function bigMode(d) {
+    var s = d.getSeconds();
+    if (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() === 23 && d.getMinutes() === 59 && s >= 50) return 'count';
+    if (d.getMinutes() !== 0) return null;
+    if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0) return s < NEW_YEAR_SECONDS ? 'newyear' : null;
+    return s < BIG_SECONDS ? 'hour' : null;
+  }
+  function showClock() {
+    var d = new Date();
+    var time = digits(two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()));
+    var date = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    document.querySelector('#clock .time').innerHTML = time;
+    document.querySelector('#clock .date').textContent = date;
+    var big = document.getElementById('bigclock');
+    var mode = bigMode(d);
+    if (mode) {
+      big.querySelector('.top').textContent = mode === 'newyear' ? 'Frohes neues Jahr ' + d.getFullYear() + '!' : '';
+      big.querySelector('.time').innerHTML = mode === 'count' ? String(60 - d.getSeconds()) : time;
+      big.querySelector('.date').textContent = mode === 'count' ? '' : date;
+      big.className = 'on ' + mode + (mode === 'count' ? ' beat' + d.getSeconds() % 2 : '');
+    } else if (big.className) {
+      big.className = '';
+    }
+    setTimeout(showClock, 1005 - d.getMilliseconds());
+  }
+  showClock();
 
   // ------------------------------------------------------------ Speicher
   function load(key, def) {

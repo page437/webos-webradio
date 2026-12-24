@@ -113,3 +113,28 @@ h2.sub { font-size: 28px; margin: 26px 0 12px; color: #8c99a6; }
 .srcedit { display: flex; flex-direction: column; }
 .srcedit > .chipin.src { width: 100%; margin-bottom: 10px; border-radius: 14px; }
 .tiletools .chipin.src { width: 760px; border-radius: 14px; }
+
+/* Uhr: klein im Kopf, zur vollen Stunde kurz groß */
+#clock { position: absolute; left: 340px; width: 660px; top: 20px; text-align: center; }
+#clock .time { font-size: 50px; font-weight: 700; line-height: 56px; }
+#clock .date { font-size: 24px; line-height: 30px; color: #9aa7b4; }
+.time i { display: inline-block; width: .62em; text-align: center; font-style: normal; }
+.time i.sep { width: .32em; }
+#bigclock {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 40; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: rgba(11, 14, 17, .93); opacity: 0; visibility: hidden;
+  transition: opacity .7s ease-in .2s, visibility 0s linear .9s;
+}
+#bigclock .in { transform: translate(-290px, -485px) scale(.14); transition: transform .9s ease-in; }
+#bigclock.on { opacity: 1; visibility: visible; transition: opacity .4s; }
+#bigclock.on .in { transform: none; transition: transform 1s cubic-bezier(.2, 1.5, .4, 1); }
+#bigclock .time { font-size: 360px; font-weight: 700; line-height: 400px; }
+#bigclock .date { font-size: 64px; color: #b9c6d2; }
+#bigclock .top { font-size: 90px; font-weight: 700; color: #ffd84a; }
+#bigclock.count .time { font-size: 620px; line-height: 660px; }
+#bigclock.count .time, #bigclock.newyear .time { color: #ffd84a; }
+#bigclock.beat0 .time { animation: beat0 .8s ease-out; }
+#bigclock.beat1 .time { animation: beat1 .8s ease-out; }
+@keyframes beat0 { from { transform: scale(1.35); } to { transform: none; } }
+@keyframes beat1 { from { transform: scale(1.35); } to { transform: none; } }
