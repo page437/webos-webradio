@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.6.0';   // wie in appinfo.json
+  var VERSION = '1.6.1';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
@@ -738,6 +738,8 @@
 
   function renderMenu(v) {
     v.appendChild(el('h2', null, 'Einstellungen – OK ändert, Grün oder Zurück schließt'));
+    // oben, denn unter der letzten Zeile kommt man mit der Fernbedienung nicht hin
+    v.appendChild(el('p', 'credit', 'Webradio ' + VERSION + ' · created by page437 with claude.ai'));
 
     v.appendChild(el('h2', 'sub', 'Farbtasten'));
     var keys = el('div', 'list');
@@ -896,7 +898,6 @@
       }
     }
     redrawSources();
-    v.appendChild(el('h2', 'sub', 'Webradio ' + VERSION + ' · created by page437 with claude.ai'));
     setFocus(focusables()[0]);
   }
 

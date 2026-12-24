@@ -84,6 +84,7 @@ footer > * + * { margin-left: 28px; }
 
 /* Menü (Grün) */
 h2.sub { font-size: 28px; margin: 26px 0 12px; color: #8c99a6; }
+.credit { font-size: 26px; margin: 0; color: #8c99a6; }
 .row.setting { height: 76px; }
 .row.setting .t { font-size: 32px; }
 .row.setting .val { font-size: 30px; color: #4fb3ff; }

@@ -67,7 +67,7 @@ https://raw.githubusercontent.com/page437/webos-apps/main/repo.json
 2. Mit dem [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) auf den Fernseher spielen.
 3. **Webradio** am Fernseher öffnen, eine Kachel wählen und einen Sender mit OK starten.
 
-Für eine neue Version genauso vorgehen. Welche Version läuft, steht ganz unten im grünen Menü.
+Für eine neue Version genauso vorgehen. Welche Version läuft, steht oben im grünen Menü.
 
 ## Selbst bauen
 
