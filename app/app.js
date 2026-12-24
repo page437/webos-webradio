@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.5.0';   // wie in appinfo.json
+  var VERSION = '1.5.1';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
@@ -896,7 +896,7 @@
       }
     }
     redrawSources();
-    v.appendChild(el('h2', 'sub', 'Webradio ' + VERSION + ' · created with claude.ai by page437'));
+    v.appendChild(el('h2', 'sub', 'Webradio ' + VERSION + ' · created by page437 with claude.ai'));
     setFocus(focusables()[0]);
   }
 
