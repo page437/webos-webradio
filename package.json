@@ -1,13 +1,13 @@
 {
   "name": "webos-webradio",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Webradio für LG-Fernseher mit webOS (Homebrew): Genres, Suche, Favoriten, Bildschirm aus",
   "license": "MIT",
   "private": true,
   "scripts": {
     "package": "ares-package app -o dist",
-    "deploy": "ares-install dist/de.drs.webradio_*_all.ipk",
-    "launch": "ares-launch de.drs.webradio"
+    "deploy": "ares-install dist/io.github.page437.webradio_*_all.ipk",
+    "launch": "ares-launch io.github.page437.webradio"
   },
   "devDependencies": {
     "@webos-tools/cli": "^3.1.0"

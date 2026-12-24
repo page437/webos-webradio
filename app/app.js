@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.5.1';   // wie in appinfo.json
+  var VERSION = '1.6.0';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [

@@ -73,7 +73,7 @@ Für eine neue Version genauso vorgehen. Welche Version läuft, steht ganz unten
 
 ```sh
 npm install
-npm run package          # erzeugt dist/de.drs.webradio_<version>_all.ipk
+npm run package          # erzeugt dist/io.github.page437.webradio_<version>_all.ipk
 npm run deploy           # installiert auf den per ares-setup-device eingerichteten Fernseher
 npm run launch
 ```
