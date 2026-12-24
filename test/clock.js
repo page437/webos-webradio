@@ -20,28 +20,23 @@ const ok = (what, good, seen) => { if (!good) bad++; console.log((good ? 'ok    
     return p;
   };
   const see = (p) => p.evaluate(() => {
-    const t = (s) => document.querySelector(s).textContent, big = document.getElementById('bigclock');
-    return { small: t('#clock .time'), date: t('#clock .date'), mode: big.className, big: t('#bigclock .time'), top: t('#bigclock .top'), shown: getComputedStyle(big).visibility };
+    const t = (s) => document.querySelector(s).textContent;
+    return { small: t('#clock .time'), date: t('#clock .date') };
   });
   const shot = (p, name) => out && p.screenshot({ path: path.join(out, name + '.png') });
   await Promise.all([
     (async () => {
       const p = await open('2026-12-24T17:05:07.200'); await wait(300); let v = await see(p);
-      ok('Uhrzeit mit Sekunden', /^17:05:0[78]$/.test(v.small), v); ok('Datum', v.date === 'Donnerstag, 24. Dezember 2026', v); ok('sonst nicht groß', v.shown === 'hidden', v);
+      ok('Uhrzeit mit Sekunden', /^17:05:0[78]$/.test(v.small), v); ok('Datum', v.date === 'Donnerstag, 24. Dezember 2026', v);
       await wait(2000); const w = await see(p); ok('Sekunden laufen', w.small > v.small, [v, w]);
       const gap = await p.evaluate(() => { const r = (e) => { const x = document.createRange(); x.selectNodeContents(e); return x.getBoundingClientRect(); }; const c = r(document.querySelector('#clock .date')); return [c.left - r(document.querySelector('h1')).right, document.querySelector('#hint').getBoundingClientRect().left - c.right]; });
       ok('Uhr berührt weder Titel noch Tastenhilfe', gap.every((g) => g > 20), gap); await shot(p, 'uhr-klein');
     })(),
     (async () => {
-      const p = await open('2026-12-24T17:59:58.500'); await wait(300); ok('vor der vollen Stunde klein', (await see(p)).shown === 'hidden');
-      await wait(3500); let v = await see(p); ok('zur vollen Stunde groß', v.mode === 'on hour' && v.shown === 'visible' && /^18:00:0/.test(v.big), v); await shot(p, 'uhr-gross');
-      await wait(8000); v = await see(p); ok('danach wieder klein', v.mode === '' && v.shown === 'hidden' && /^18:00:/.test(v.small), v);
-    })(),
-    (async () => {
-      const p = await open('2026-12-31T23:59:48.500'); await wait(300); ok('Silvester 23:59:48 noch klein', (await see(p)).shown === 'hidden');
-      await wait(5000); let v = await see(p); ok('Countdown', /^on count beat/.test(v.mode) && +v.big === 60 - +v.small.slice(-2), v); await shot(p, 'silvester-countdown');
-      await wait(8500); v = await see(p); ok('Neujahr', v.mode === 'on newyear' && /^00:00:0/.test(v.big) && v.top === 'Frohes neues Jahr 2027!' && v.date === 'Freitag, 1. Januar 2027', v); await shot(p, 'silvester-neujahr');
-      await wait(31000); v = await see(p); ok('Neujahr danach wieder klein', v.shown === 'hidden', v);
+      const p = await open('2026-12-24T17:59:58.500'), pop = () => p.evaluate(() => { const c = document.getElementById('clock'), r = c.getBoundingClientRect(); return { on: c.className, wide: r.width / c.offsetWidth, bottom: r.bottom }; });
+      await wait(300); let v = await pop(); ok('vor der vollen Stunde ruhig', !v.on && v.wide === 1, v);
+      await wait(1900); v = await pop(); ok('zur vollen Stunde ploppt sie auf', v.on === 'pop' && v.wide > 1.1, v); ok('und bleibt oben', v.bottom < 160, v); await shot(p, 'uhr-plopp');
+      await wait(4000); v = await pop(); ok('danach wieder ruhig', !v.on && v.wide === 1, v);
     })(),
   ]);
   await b.close(); console.log(bad ? bad + ' FALSCH' : 'alles ok'); process.exit(bad ? 1 : 0);

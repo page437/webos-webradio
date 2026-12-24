@@ -7,8 +7,8 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 
 ## Funktionen
 
-- **Kacheln** (alle frei einstellbar, Standard-Genres): Pop & Hits, Rock, 80er, 90er, Oldies, Schlager, Deutschrap & Hip-Hop, Elektro & Dance, Chill & Lounge, Klassik, Jazz & Blues, Metal, Country, Nachrichten & Talk, Weihnachten, Party & Silvester, Kinder, Regional (RLP & NRW)
-- **Suche** nach Sendername *und* Thema, mit Synonymen: „Silvester“ findet auch Sender mit den Schlagwörtern *new year*, *neujahr*, *party*; „Weihnachten“ auch *christmas*, *xmas* usw.
+- **Kacheln** nach Genre, alle frei einstellbar: Pop & Hits, Rock, 80er, Schlager, Klassik, Jazz & Blues, Nachrichten & Talk und mehr
+- **Suche** nach Sendername *und* Thema, auch mit verwandten Begriffen
 - Deutsche Sender zuerst, sonst nach Beliebtheit sortiert; doppelte Einträge werden zusammengefasst
 - **Favoriten** auf den Tasten 1–9 (im Fernseher gespeichert)
 - **Zufallssender** (Gelb): spielt einen zufälligen Sender aus der gerade angezeigten Liste – im Genre aus dem Genre, nach einer Suche aus den Treffern, auf der Startseite aus den Favoriten
@@ -16,7 +16,7 @@ Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https:
 - **Quellen** im Menü einstellbar: radio-browser.info-Adressen sind Spiegel derselben Datenbank und werden der Reihe nach probiert; andere Server mit derselben Schnittstelle werden zusätzlich abgefragt und zusammengeführt. Neue Quellen werden gleich getestet. Alles löschen ist erlaubt, „Standard-Quellen wiederherstellen“ holt die Standardliste zurück
 - **Menü** auf der grünen Taste: Belegung von Gelb und Blau wählen; alle Kacheln umbenennen, löschen, neu anlegen, umfärben (🎨) und verschieben (⇄, dann Pfeiltasten, OK fertig). Neue Kacheln bekommen automatisch eine Farbe, die sich von den Nachbarn abhebt. „Standard-Genres hinzufügen“ holt gelöschte Genres an ihren alten Platz zurück
 - **Bildschirm aus** mit der roten Taste: das Panel geht aus, der Ton läuft weiter
-- **Uhr** mit Sekunden und Datum oben in der Mitte. Zur vollen Stunde wird sie für einige Sekunden groß. An Silvester zählt sie die letzten 10 Sekunden groß herunter und wünscht um Mitternacht ein frohes neues Jahr
+- **Uhr** mit Sekunden und Datum, zur vollen Stunde ploppt sie kurz auf
 - Sender-Logos aus der Datenbank, ersatzweise das Website-Icon des Senders
 - Startet mit dem zuletzt gehörten Sender
 - Bedienbar mit Pfeiltasten und mit dem Zeiger der Magic Remote

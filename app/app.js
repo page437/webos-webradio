@@ -6,7 +6,7 @@
   'use strict';
 
   // ------------------------------------------------------------ Daten
-  var VERSION = '1.7.0';   // wie in appinfo.json
+  var VERSION = '1.7.1';   // wie in appinfo.json
 
   // Standard-Quellen: Spiegel der radio-browser.info-Datenbank (im Menü änderbar)
   var DEFAULT_SERVERS = [
@@ -81,20 +81,10 @@
   var DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober',
     'November', 'Dezember'];
-  var BIG_SECONDS = 8;        // so lange bleibt die Uhr zur vollen Stunde groß
-  var NEW_YEAR_SECONDS = 30;  // und an Neujahr um Mitternacht
   function two(n) { return n < 10 ? '0' + n : String(n); }
   /** Jede Ziffer bekommt gleich viel Platz, damit die Uhr beim Zählen nicht wackelt. */
   function digits(text) {
     return text.split('').map(function (c) { return c === ':' ? '<i class="sep">:</i>' : '<i>' + c + '</i>'; }).join('');
-  }
-  /** Was groß zu sehen ist: null, 'hour', 'count' (letzte 10 Sekunden des Jahres) oder 'newyear'. */
-  function bigMode(d) {
-    var s = d.getSeconds();
-    if (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() === 23 && d.getMinutes() === 59 && s >= 50) return 'count';
-    if (d.getMinutes() !== 0) return null;
-    if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0) return s < NEW_YEAR_SECONDS ? 'newyear' : null;
-    return s < BIG_SECONDS ? 'hour' : null;
   }
   function showClock() {
     var d = new Date();
@@ -102,16 +92,8 @@
     var date = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
     document.querySelector('#clock .time').innerHTML = time;
     document.querySelector('#clock .date').textContent = date;
-    var big = document.getElementById('bigclock');
-    var mode = bigMode(d);
-    if (mode) {
-      big.querySelector('.top').textContent = mode === 'newyear' ? 'Frohes neues Jahr ' + d.getFullYear() + '!' : '';
-      big.querySelector('.time').innerHTML = mode === 'count' ? String(60 - d.getSeconds()) : time;
-      big.querySelector('.date').textContent = mode === 'count' ? '' : date;
-      big.className = 'on ' + mode + (mode === 'count' ? ' beat' + d.getSeconds() % 2 : '');
-    } else if (big.className) {
-      big.className = '';
-    }
+    // Zur vollen Stunde ploppt die Uhr einmal auf; die Animation selbst steht in style.css.
+    document.getElementById('clock').className = d.getMinutes() === 0 && d.getSeconds() < 4 ? 'pop' : '';
     setTimeout(showClock, 1005 - d.getMilliseconds());
   }
   showClock();
@@ -539,7 +521,7 @@
   }
 
   function renderSearch(v) {
-    v.appendChild(el('h2', null, 'Suche – Sendername oder Thema (z. B. Weihnachten, Silvester)'));
+    v.appendChild(el('h2', null, 'Suche – Sendername oder Thema (z. B. Jazz, Nachrichten)'));
     var bar = el('div', 'searchbar');
     var input = el('input');
     input.id = 'q';
