@@ -3,7 +3,7 @@
 Eine schlanke Internetradio-App für LG-Fernseher mit webOS (Homebrew).
 Die Sender kommen aus der freien Community-Datenbank [radio-browser.info](https://www.radio-browser.info).
 
-*created by page437 with [claude.ai](https://claude.ai)*
+*created by page437 with assistance from [Claude](https://claude.ai)*
 
 ## Funktionen
 

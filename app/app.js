@@ -760,7 +760,7 @@
   function renderMenu(v) {
     v.appendChild(el('h2', null, 'Einstellungen – OK ändert, Grün oder Zurück schließt'));
     // oben, denn unter der letzten Zeile kommt man mit der Fernbedienung nicht hin
-    v.appendChild(el('p', 'credit', 'Webradio ' + VERSION + ' · created by page437 with claude.ai'));
+    v.appendChild(el('p', 'credit', 'Webradio ' + VERSION + ' · created by page437 with assistance from Claude'));
 
     v.appendChild(el('h2', 'sub', 'Farbtasten'));
     var keys = el('div', 'list');
